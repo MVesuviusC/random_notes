@@ -36,9 +36,9 @@ Contents of launch.json in ~/.vscode/
 
 ```
 
-## Making environments
+# Making environments
 
-### UV
+## UV
 uv init --python 3.12
 The default project location is your cwd, the environment in .venv/ will be created when you add something (lazy creation)
 
@@ -59,3 +59,8 @@ or
 source .venv/bin/activate
 
 environment can be reproduced from pyproject.toml and uv.lock
+
+# Looking at data structures
+from rich import inspect
+
+inspect(response["messages"][-1])
