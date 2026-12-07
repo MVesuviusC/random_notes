@@ -67,10 +67,10 @@ EXTRA_BINDS=("/data/reference:/data/reference:ro")
 
 ### Connecting to the sandbox
 
-Pick the project that you want to connect to. The name of that is used as <project> in the example below
+Pick the project that you want to connect to. The name of that is used as `<project>` in the example below
 
 - Set up salloc on the node specified in your ssh config file (n19 in the example above)
-- In VS Code, run "Remote-SSH: Connect to Host..." and type n19_sandbox-<project>.
+- In VS Code, run "Remote-SSH: Connect to Host..." and type `n19_sandbox-<project>`.
   - Unfortunately, this name will not show up as a selectable option, you have to manually type it in.
 - The first connection is slow because it installs the VS Code server into the state directory.
   - It also needs to re-install remote VScode extensions.
