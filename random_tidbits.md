@@ -56,7 +56,9 @@ Update your vscode settings json
 - `"remote.SSH.enableRemoteCommand": true`
 
 If you want specific bound folders or a different image for a project folder, make a config file of it in `~/.sandbox/conf/` using the project folder name.
+
   - `touch ~/.sandbox/conf/my_cool_project.conf
+
 Note that the file must match the associated project folder exactly. Note I'm using `:ro` below to make the binding read only.
 ```
 IMAGE="$HOME/images/other.sif"
@@ -73,6 +75,7 @@ Pick the project that you want to connect to. The name of that is used as <proje
 - The first connection is slow because it installs the VS Code server into the state directory.
   - It also needs to re-install remote VScode extensions.
 - Go to "open folder" and open /project which is where your project folder is bound.
+- Double check that you are in the container. Your terminal should say `Apptainer>` and you should be only able to access the bound folders.
 
 ### Safety rules
 
