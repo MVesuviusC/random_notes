@@ -47,7 +47,7 @@ Host n19_sandbox-*
 ~/bin/sandbox is a bash script that defines container bound folders and the .sif file to use. Copy this script into your ~/bin/ folder. A copy is available in random_scripts/sandbox/ folder of this repo.
 
 - Run `chmod +x ~/bin/sandbox` to make it executable
-- Update the `proj` variable to point to your project parent folder
+- Update the `proj` variable to point to your project parent folder. This is the folder just above your project folders so that if you were in this folder you could ls and see all of the folders with your projects.
 - Update the `name` variable to match your VScode ssh config Host field above
 - Update your default container
 
@@ -67,7 +67,7 @@ EXTRA_BINDS=("/data/reference:/data/reference:ro")
 
 ### Connecting to the sandbox
 
-Pick the project that you want to connect to. The name of that is used as `<project>` in the example below
+Pick the project that you want to connect to. It's folder name inside of your project parent directory is used as `<project>` in the example below.
 
 - Set up salloc on the node specified in your ssh config file (n19 in the example above)
 - In VS Code, run "Remote-SSH: Connect to Host..." and type `n19_sandbox-<project>`.
