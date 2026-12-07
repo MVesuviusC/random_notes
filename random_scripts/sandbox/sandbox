@@ -1,0 +1,66 @@
+#!/bin/bash
+name="${1#*-}"
+
+# Reject empty names, path separators, and leading dots (blocks "..")
+[[ $name =~ ^[A-Za-z0-9._-]+$ && $name != .* ]] || {
+  echo "Bad project name: '$name'" >&2; exit 1; }
+
+proj="/home/gdrobertslab/lab/Analysis/Matt/$name"
+[ -d "$proj" ] || { echo "No such project dir: $proj" >&2; exit 1; }
+
+# Config and images live OUTSIDE anything bound into the container
+# so that they cannot be changed from within a session
+IMAGE="$HOME/singularity/r4_6_0_dc11f8c.sif"
+
+# Can populate EXTRA_BINDS and IMAGE via per-project config
+# This conf file would have lines like:
+# IMAGE="/path/to/custom/image.sif"
+# EXTRA_BINDS=("/path/to/extra/bind:/container/path:ro")
+EXTRA_BINDS=()
+[ -f "$HOME/.sandbox/conf/$name.conf" ] && source "$HOME/.sandbox/conf/$name.conf"
+
+[ -f "$IMAGE" ] || { echo "No such image: $IMAGE" >&2; exit 1; }
+
+# Per-project state (VS Code server, Claude login, tmp), outside the project
+state="$HOME/.sandbox/state/$name"
+mkdir -p "$state"/{home,tmp}
+
+# Refuse an image inside a read-write bound dir: a session could replace it
+# and control what runs at the next launch. Resolve symlinks (/home -> /gpfs0)
+img_real=$(readlink -f "$IMAGE")
+for d in "$proj" "$state"; do
+  d_real=$(readlink -f "$d")
+  [[ $img_real == "$d_real"/* ]] && {
+    echo "Refusing image inside a writable bound dir ($d): $IMAGE" >&2
+    echo "Move it outside, e.g. to ~/singularity/, and update IMAGE." >&2
+    exit 1; }
+done
+
+binds=()
+for b in "${EXTRA_BINDS[@]}"; do binds+=(--bind "$b"); done
+
+# X11: pass DISPLAY through and copy ONLY this session's cookie into the
+# state home (which is $HOME inside), rather than exposing ~/.Xauthority
+x11=()
+xauth_file="$state/home/.Xauthority"
+rm -f "$xauth_file"
+if [ -n "${DISPLAY:-}" ]; then
+  if (umask 077; xauth extract "$xauth_file" "$DISPLAY") 2>/dev/null; then
+    x11=(--env "DISPLAY=$DISPLAY")
+  else
+    echo "Warning: no X11 cookie for $DISPLAY; X11 disabled" >&2
+  fi
+fi
+
+# --containall implies --cleanenv, --contain, --ipc, --pid
+exec apptainer exec \
+  --containall \
+  --no-home \
+  "${x11[@]}" \
+  --bind "$proj:/project" \
+  --bind "$state/home:$HOME" \
+  --bind "$state/tmp:/tmp" \
+  --bind ~/.sing_rv_cache:/cache/rv \
+  "${binds[@]}" \
+  --pwd /project \
+  "$IMAGE" bash -l
